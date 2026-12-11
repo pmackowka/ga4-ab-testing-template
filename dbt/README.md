@@ -362,7 +362,7 @@ Oczekiwany `fct_wyniki_testow_ab` (ab2 z przebiegu w BigQuery 2026-11-08, ab3 z 
 
 ## Niesprawdzone
 
-Na żywo w BigQuery (sandbox, EU) biegły generator, `dbt build --target sandbox` (41 PASS: modele, seed, testy danych i unit testy) oraz GitHub Actions przez WIF: `unit-tests` i `deploy` w CI/CD i ręczny przebieg harmonogramu (po 31 PASS w `prod_ci`). Do potwierdzenia:
+Na żywo w BigQuery (sandbox, EU) biegły generator, `dbt build --target sandbox` (41 PASS: modele, seed, testy danych i unit testy) oraz GitHub Actions przez WIF: `unit-tests` i `deploy` w CI/CD i przebiegi harmonogramu (32 PASS w `prod_ci`, 2026-11-28). Do potwierdzenia:
 - czy `_dbt_max_partition` w filtrze na `_TABLE_SUFFIX` ogranicza czytane tabele (`total_bytes_billed` w `INFORMATION_SCHEMA.JOBS`);
 - czy `flags.EMPTY` wyłącza filtry na `_TABLE_SUFFIX` pod `--empty`;
 - puste `user_pseudo_id` i `ga_session_id` przy `analytics_storage = denied` — potwierdzają tylko relacje praktyków; od kiedy eksport ma pola `batch_*` — dokumentacja nie podaje daty;
