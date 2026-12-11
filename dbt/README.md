@@ -15,7 +15,7 @@ PROJECT=twoj-projekt
 perl -pi -e "s/ab-test-sandbox/$PROJECT/g" dane_syntetyczne/generuj_eksport_ga4.sql dbt/dbt_project.yml dbt/profiles.yml.example
 ```
 
-2. Wygeneruj eksport w EU. Skrypt tworzy zbiór `ga4_syntetyczny` z tabelami `events_RRRRMMDD` od 2026-08-24 do wczoraj, dzień po dniu. Komunikat `bq` „Maximum statement results limit reached” skraca tylko wypisywany log.
+2. Wygeneruj eksport w EU. Skrypt tworzy zbiór `ga4_syntetyczny` z tabelami `events_RRRRMMDD` od 2026-08-10 do wczoraj, dzień po dniu. Komunikat `bq` „Maximum statement results limit reached” skraca tylko wypisywany log.
 
 ```bash
 bq --project_id=$PROJECT --location=EU query --use_legacy_sql=false < dane_syntetyczne/generuj_eksport_ga4.sql
@@ -45,8 +45,8 @@ Oczekiwany wynik przy niezmienionych parametrach generatora i seedzie:
 
 | wariant | uzytkownicy | konwertujacy | przychod_na_uzytkownika | odchylenie_przychodu | czy_koncowy |
 |---|---|---|---|---|---|
-| v0 | 64266 | 2038 | 8.78 | 67.3 | true |
-| v1 | 64070 | 2313 | 9.97 | 70.79 | true |
+| v0 | 22544 | 814 | 10.16 | 71.44 | true |
+| v1 | 22486 | 906 | 11.43 | 78.17 | true |
 
 Parametry generatora i prawdziwe efekty wariantów: [Dane syntetyczne](#dane-syntetyczne).
 
@@ -318,9 +318,9 @@ Jednorazowo: GitHub Actions (CI, deploy, harmonogram) loguje się do BigQuery pr
 
 [`dane_syntetyczne/generuj_eksport_ga4.sql`](../dane_syntetyczne/generuj_eksport_ga4.sql) tworzy w osobnym datasecie tabele `events_RRRRMMDD` w schemacie eksportu GA4, ze scenariuszem z seeda i znanym efektem każdego wariantu. Jego zmiana odpala CI, bo harmonogram uruchamia generator z ostatniego commita z zielonym CI; bez tego dalej biegłaby stara wersja.
 
-Działa w darmowym [sandboxie BigQuery](https://docs.cloud.google.com/bigquery/docs/sandbox) (bez karty): przy `vars.sandbox: true` w `dbt_project.yml` (każdy target, także `ci` i `prod_ci` w GitHub Actions) staging to zwykła tabela odtwarzana co build, bo sandbox nie ma `MERGE` (`insert_overwrite`) i od razu usuwa partycje starsze niż 60 dni. Limit 10 GiB zapisu na całe konto; tabele znikają 60 dni po utworzeniu — wtedy wygeneruj zbiór od nowa z `data_od = '2026-08-24'`.
+Działa w darmowym [sandboxie BigQuery](https://docs.cloud.google.com/bigquery/docs/sandbox) (bez karty): przy `vars.sandbox: true` w `dbt_project.yml` (każdy target, także `ci` i `prod_ci` w GitHub Actions) staging to zwykła tabela odtwarzana co build, bo sandbox nie ma `MERGE` (`insert_overwrite`) i od razu usuwa partycje starsze niż 60 dni. Limit 10 GiB zapisu na całe konto; tabele znikają 60 dni po utworzeniu — wtedy wygeneruj zbiór od nowa z `data_od = '2026-08-10'`.
 
-1. Ustaw `projekt_docelowy` i uruchom skrypt w konsoli BigQuery z Więcej → Ustawienia zapytania → lokalizacja danych = EU (czyta zbiór tylko przez `EXECUTE IMMEDIATE`, więc BigQuery może wybrać US). Generuje dni od 2026-08-24 do wczoraj. Starszy zbiór od 2026-09-07 (bez A/A) uzupełnij z `data_od = '2026-08-24'`, inaczej `sprawdz_komplet_dni_ga4` zgłosi 14 brakujących dni.
+1. Ustaw `projekt_docelowy` i uruchom skrypt w konsoli BigQuery z Więcej → Ustawienia zapytania → lokalizacja danych = EU (czyta zbiór tylko przez `EXECUTE IMMEDIATE`, więc BigQuery może wybrać US). Generuje dni od 2026-08-10 do wczoraj. Starszy zbiór od 2026-08-24 uzupełnij z `data_od = '2026-08-10'`, inaczej `sprawdz_komplet_dni_ga4` zgłosi 14 brakujących dni.
 2. `uv run dbt build --target sandbox --profiles-dir . --full-refresh` — `vars` w `dbt_project.yml` wskazują już `ab-test-sandbox.ga4_syntetyczny`.
 3. Przyrost: przed każdą sesją skrypt bez zmian (nadrobi dni do wczoraj, także po przerwie) i `dbt build --target sandbox`, bez `--full-refresh`. Bez tego `sprawdz_komplet_dni_ga4` zgłosi brakujące dni.
 4. Ponowne przetworzenie dnia przez GA4: `data_od` = dziś minus 3, inne `ziarno`, potem `dbt build --target sandbox` — zmieniają się tylko te dni.
@@ -341,17 +341,25 @@ Skrypt tworzy tylko kolumny czytane przez `stg_ga4__zdarzenia`. Wizyta to `view_
 
 Wyniki testu ab2 z tych danych (`sql/01`–`03`, domyślne parametry) są danymi przykładowymi kalkulatorów na pmdata.pl. Zmiana generatora, seeda albo SQL rozjedzie je z kalkulatorami.
 
-Prawda w `fct_wyniki_testow_ab`: CR wariantu / CR kontroli ≈ 1 + efekt z `DECLARE testy` (ab1 v1 0% — A/A, ab2 v1 +10%, ab3 v1 0%, ab3 v2 +12%, ab4 v1 −5%, ab5 v1 +10%), rozrzut ok. ±5 pp w ab2 i ab3 przy 10 000 wizyt dziennie; ab4 i ab5 dopiero ruszyły. `przychod_na_uzytkownika` idzie za CR (zamówienie logarytmiczno-normalne, mediana 200 zł, niezależne od wariantu), z ok. 1,9× większym względnym rozrzutem. Kolumny jakości to ok. 0,5–1% użytkowników testu, w ab4 i ab5 jeszcze 0 (utrata ciasteczek zaczyna się 7 dni po przydziale). Zerujesz je: oba udziały na 0, skrypt z `data_od = '2026-08-24'` i `dbt build --full-refresh`.
+Prawda w `fct_wyniki_testow_ab`: CR wariantu / CR kontroli ≈ 1 + efekt z `DECLARE testy` (ab1 v1 0% — A/A, ab2 v1 +12%, ab3 v1 +5%, ab3 v2 +12%, ab4 v1 −15%, ab5 v1 +15%); przy 1 900 wizytach dziennie 95% przedział wzrostu w ab2 i ab4 ma ok. ±10 pp, w ab3 ok. ±12 pp, więc zmierzony wzrost może odbiegać od prawdy o kilka punktów; ab5 trwa do 2026-12-20. `przychod_na_uzytkownika` idzie za CR (zamówienie logarytmiczno-normalne, mediana 200 zł, niezależne od wariantu), z ok. 1,9× większym względnym rozrzutem. Kolumny jakości to ok. 0,5–1% użytkowników testu, w ab5 jeszcze prawie 0 (utrata ciasteczek zaczyna się 7 dni po przydziale). Zerujesz je: oba udziały na 0, skrypt z `data_od = '2026-08-10'` i `dbt build --full-refresh`.
 
-Oczekiwany `fct_wyniki_testow_ab` (ab2 z przebiegu w BigQuery 2026-11-08, ab3 z symulacji tej samej logiki — `FARM_FINGERPRINT` da liczby inne, ale bliskie):
+Oczekiwany `fct_wyniki_testow_ab` (przebieg w BigQuery 2026-12-11, `ziarno = 's92'`; ab5 jeszcze bez `czy_koncowy`):
 
 | id_testu | wariant | uzytkownicy | konwertujacy | CR | prawda | przychod_na_uzytkownika | odchylenie_przychodu | wykluczeni_mieszani | ponownie_przydzieleni | bez_przydzialu |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ab2_20260907 | v0 | 64266 | 2038 | 3,17% | kontrola | 8,78 | 67,30 | 68 | 143 | 148 |
-| ab2_20260907 | v1 | 64070 | 2313 | 3,61% | +10% | 9,97 | 70,79 | 85 | 161 | 143 |
-| ab3_20261005 | v0 | 78115 | 2770 | 3,55% | kontrola | 9,88 | 72,06 | 467 | 720 | 655 |
-| ab3_20261005 | v1 | 78718 | 2769 | 3,52% | 0% | 9,56 | 67,69 | 503 | 757 | 667 |
-| ab3_20261005 | v2 | 78925 | 3018 | 3,82% | +12% | 10,73 | 74,30 | 471 | 704 | 691 |
+| ab1_20260824 | v0 | 12074 | 396 | 3,28% | kontrola | 9,51 | 71,34 | 9 | 21 | 18 |
+| ab1_20260824 | v1 | 12349 | 400 | 3,24% | 0% | 8,79 | 65,80 | 19 | 38 | 27 |
+| ab2_20260907 | v0 | 22544 | 814 | 3,61% | kontrola | 10,16 | 71,44 | 110 | 215 | 221 |
+| ab2_20260907 | v1 | 22486 | 906 | 4,03% | +12% | 11,43 | 78,17 | 112 | 235 | 210 |
+| ab3_20261005 | v0 | 18104 | 671 | 3,71% | kontrola | 10,40 | 75,21 | 146 | 231 | 232 |
+| ab3_20261005 | v1 | 18028 | 666 | 3,69% | +5% | 10,23 | 76,24 | 165 | 225 | 209 |
+| ab3_20261005 | v2 | 18028 | 731 | 4,05% | +12% | 11,27 | 78,79 | 145 | 226 | 225 |
+| ab4_20261109 | v0 | 22420 | 795 | 3,55% | kontrola | 9,08 | 62,65 | 105 | 208 | 216 |
+| ab4_20261109 | v1 | 22556 | 694 | 3,08% | −15% | 8,55 | 63,74 | 104 | 195 | 209 |
+| ab5_20261123 | v0 | 1597 | 514 | 32,19% | kontrola | 88,38 | 183,71 | 1 | 1 | 0 |
+| ab5_20261123 | v1 | 1531 | 516 | 33,70% | +15% | 87,44 | 176,95 | 0 | 0 | 1 |
+
+W kalkulatorze „Po teście”: ab1 nieistotny (−1,24%, p 0,86), ab2 „Wdrażaj B, ale licz na mniej, niż zmierzono” (+11,59%, p 0,021), ab3 przy 3 wariantach v1 i v2 nieistotne (−0,33% i +9,40%, p 0,95 i 0,086 przy progu 0,025), ab4 istotny spadek (−13,23%, p 0,005).
 
 | Parametr w skrypcie | Co psuje w danych | Co to pokazuje |
 |---|---|---|

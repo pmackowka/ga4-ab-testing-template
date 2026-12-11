@@ -20,4 +20,4 @@ vhs docs/demo/demo.tape -o ujecie4.mp4
 
 ## Liczby w filmie
 
-Pochodzą z `fct_wyniki_testow_ab` dla `ab2_20260907` i z kalkulatora „Po teście” z jego danymi przykładowymi: konwersja 3,17% → 3,61% (+13,8%), 95% przedział ufności +7,6% do +20,1%, „Wdrażaj B”, przy 572 968 zł tygodniowo od +43 522 zł do +115 084 zł. Zmiana generatora, seeda albo SQL rozjedzie je z filmem.
+Pochodzą z `fct_wyniki_testow_ab` dla `ab2_20260907` i z kalkulatora „Po teście” z jego danymi przykładowymi: konwersja 3,17% → 3,61% (+13,8%), 95% przedział ufności +7,6% do +20,1%, „Wdrażaj B”, przy 572 968 zł tygodniowo od +43 522 zł do +115 084 zł. Film nagrano na wcześniejszej wersji danych syntetycznych (ab2 przez 2 tygodnie, prawdziwy efekt +10%); obecne dane i kalkulatory dają inne liczby przy tych samych krokach.

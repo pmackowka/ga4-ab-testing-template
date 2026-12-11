@@ -1,5 +1,5 @@
 DECLARE window_end DATE DEFAULT DATE '2026-09-06';
-DECLARE window_weeks INT64 DEFAULT 2;
+DECLARE window_weeks INT64 DEFAULT 4;
 
 ASSERT EXTRACT(DAYOFWEEK FROM window_end) = 1
   AS 'window_end musi być niedzielą: okno z pełnych tygodni przed poniedziałkowym startem';

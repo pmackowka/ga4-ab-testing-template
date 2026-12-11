@@ -39,27 +39,29 @@ Domyślne wartości liczą test `ab2` na danych syntetycznych. Kolumny rejestru 
 
 ## Przykładowe wyniki
 
-Test `ab2` na danych syntetycznych, domyślne parametry; prawdziwy efekt v1 to +10%. To te same liczby co przykłady w kalkulatorach na pmdata.pl.
+Test `ab2` na danych syntetycznych, domyślne parametry; prawdziwy efekt v1 to +12%. To te same liczby co przykłady w kalkulatorach na pmdata.pl.
 
-`01`, okno 2026-08-24 – 2026-09-06:
+`01`, okno 2026-08-10 – 2026-09-06:
 
 | weeks | users_per_week | converters_per_week | revenue_per_user | revenue_sd |
 |---|---|---|---|---|
-| 1 | 67 182 | 2 098 | 8.56 | 64.24 |
-| 2 | 64 287 | 2 056 | 8.89 | 66.41 |
+| 1 | 12 686 | 407 | 8.45 | 60.82 |
+| 2 | 12 157 | 399 | 8.59 | 61.69 |
+| 3 | 11 678 | 399 | 8.97 | 63.06 |
+| 4 | 11 246 | 397 | 9.60 | 67.74 |
 
 `revenue_per_user` i `revenue_sd` dotyczą całego okna, nie tygodnia.
 
-`02`, to samo okno: `weekly_revenue` 572 968, `weekly_revenue_median` 572 968. Przy 2 tygodniach mediana równa się średniej; pik (np. 4 tygodnie po 100 000 i Black Friday 225 000 → 125 000 vs 100 000) widać dopiero od 3 tygodni okna.
+`02`, to samo okno: `weekly_revenue` 108 308, `weekly_revenue_median` 106 425. Bez piku w oknie mediana jest blisko średniej; pik (np. 4 tygodnie po 100 000 i Black Friday 225 000 → 125 000 vs 100 000) podnosi średnią, a mediana zostaje.
 
-`03`, test 2026-09-07 – 2026-09-20:
+`03`, test 2026-09-07 – 2026-10-04:
 
 | calculator_field | users | converters | revenue | revenue_per_user | revenue_sd | excluded_mixed | reassigned | no_assignment |
 |---|---|---|---|---|---|---|---|---|
-| A (kontrola) | 64 266 | 2 038 | 564 521.87 | 8.78 | 67.30 | 68 | 143 | 148 |
-| B (wariant v1) | 64 070 | 2 313 | 638 626.47 | 9.97 | 70.79 | 85 | 161 | 143 |
+| A (kontrola) | 22 544 | 814 | 229 067.49 | 10.16 | 71.44 | 110 | 215 | 221 |
+| B (wariant v1) | 22 486 | 906 | 256 921.82 | 11.43 | 78.17 | 112 | 235 | 210 |
 
-Kontrola jakości nie idzie do kalkulatora. `excluded_mixed` to osoby z 2+ wariantami, wyjęte z `users`; różnica między wierszami większa niż 2 × √(suma obu) jest podejrzana (tu 17 < 25, w normie). `reassigned` to 2+ `ab_assign` (ciasteczko testu zniknęło, tag losował ponownie), `no_assignment` to wariant bez `ab_assign` (nowe `_ga` albo zgubiony hit).
+Kontrola jakości nie idzie do kalkulatora. `excluded_mixed` to osoby z 2+ wariantami, wyjęte z `users`; różnica między wierszami większa niż 2 × √(suma obu) jest podejrzana (tu 2 < 30, w normie). `reassigned` to 2+ `ab_assign` (ciasteczko testu zniknęło, tag losował ponownie), `no_assignment` to wariant bez `ab_assign` (nowe `_ga` albo zgubiony hit).
 
 ## Kontrola `02`: pierwsza niepusta kwota
 
@@ -67,7 +69,7 @@ Kontrola jakości nie idzie do kalkulatora. `excluded_mixed` to osoby z 2+ waria
 
 ```bash
 bq --project_id=ab-test-sandbox --location=EU query --use_legacy_sql=false < sql/check_02_null_revenue.sql
-sed -e 's/ga4_syntetyczny/check_sql02/g' -e 's/window_weeks INT64 DEFAULT 2/window_weeks INT64 DEFAULT 1/' sql/02_przychod_tygodniowy.sql |
+sed -e 's/ga4_syntetyczny/check_sql02/g' -e 's/window_weeks INT64 DEFAULT 4/window_weeks INT64 DEFAULT 1/' sql/02_przychod_tygodniowy.sql |
   bq --project_id=ab-test-sandbox --location=EU query --use_legacy_sql=false --format=csv
 bq --project_id=ab-test-sandbox rm -r -f -d check_sql02
 ```
@@ -83,7 +85,7 @@ Oba kalkulatory mają przełącznik „Metryka”: wybierasz ją w planie i tę 
 - **Konwersja (CR)** = konwertujący / użytkownicy: czy więcej osób kupuje. Nie widzi koszyka — upsell z CR −2% i koszykiem +10% wyjdzie jako przegrana.
 - **Przychód na użytkownika (RPU)** = przychód wariantu / jego użytkownicy = CR × przychód na kupującego. Łapie obie zmiany, bliżej mu do sprzedaży. Mianownik to wszyscy użytkownicy, także z 0 zł.
 - **RPU potrzebuje więcej użytkowników**, bo przychód ma większy rozrzut niż „kupił / nie kupił”. Kohavi, Tang i Xu (*Trustworthy Online Controlled Experiments*) pokazują na kuponie, że wskaźnik zakupu (0/1) ma mniejszą wariancję niż przychód i szybciej wykrywa efekt; w rozdziale 18 (wariancja i czułość) zalecają przycinanie (capping) wartości skrajnych. Ile więcej, zależy od rozrzutu kwot: przy typowym nawet 2× przy tym samym MDE.
-- **Przykład (test `ab2` na danych syntetycznych):** ta sama strona i MDE +10% to przy CR 49 807 użytkowników na wariant (2 tygodnie), przy RPU 87 600 (3 tygodnie). Wynik `03` po 2 tygodniach, który przy CR daje „Wdrażaj B”, przy RPU daje „Wstrzymaj decyzję”: 64 070 użytkowników to za mało dla planu RPU.
+- **Przykład (test `ab2` na danych syntetycznych):** ta sama strona i MDE +15% to przy CR 20 439 użytkowników na wariant (4 tygodnie), przy RPU 34 738 (7 tygodni). Wynik `03` po 4 tygodniach, który przy CR daje „Wdrażaj B, ale licz na mniej, niż zmierzono”, przy RPU daje „Wstrzymaj decyzję”: 22 486 użytkowników to za mało dla planu RPU.
 - **Jedno duże zamówienie** potrafi przesądzić średnią, więc `01`, `03` i dbt przycinają przychód osoby do 99,9 percentyla kupujących, a zamówienie liczą raz na `transaction_id`. `02` też liczy zamówienie raz, z pierwszą niepustą kwotą po pierwszym `view_item`, ale niczego nie przycina. Metrykę ustalasz przed startem: wybór po wyniku tej, która wyszła istotna, to dwa testy zamiast jednego i większa szansa na fałszywego zwycięzcę.
 
 ## Kalkulator Przed testem

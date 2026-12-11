@@ -1,9 +1,9 @@
 DECLARE projekt_docelowy STRING DEFAULT 'ab-test-sandbox';
 DECLARE zbior_docelowy STRING DEFAULT 'ga4_syntetyczny';
-DECLARE data_startu DATE DEFAULT DATE '2026-08-24';
+DECLARE data_startu DATE DEFAULT DATE '2026-08-10';
 DECLARE data_od DATE DEFAULT NULL;
 DECLARE data_do DATE DEFAULT DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY);
-DECLARE wizyty_dziennie INT64 DEFAULT 10000;
+DECLARE wizyty_dziennie INT64 DEFAULT 1900;
 DECLARE udzial_powracajacych FLOAT64 DEFAULT 0.3;
 DECLARE cr_koszyka FLOAT64 DEFAULT 0.10;
 DECLARE cr_zakupu FLOAT64 DEFAULT 0.30;
@@ -11,14 +11,14 @@ DECLARE koszyk_mediana FLOAT64 DEFAULT 200;
 DECLARE koszyk_sigma FLOAT64 DEFAULT 0.8;
 DECLARE udzial_utraty_ciasteczka_testu FLOAT64 DEFAULT 0.10;
 DECLARE udzial_utraty_ga FLOAT64 DEFAULT 0.10;
-DECLARE ziarno STRING DEFAULT 'a';
+DECLARE ziarno STRING DEFAULT 's92';
 DECLARE testy ARRAY<STRUCT<slot STRING, start_testu DATE, koniec_testu DATE, warianty ARRAY<STRING>,
   efekty ARRAY<FLOAT64>, etap STRING>> DEFAULT [
   ('ab1', DATE '2026-08-24', DATE '2026-09-06', ['v0', 'v1'], [0.0, 0.0], 'karta'),
-  ('ab2', DATE '2026-09-07', DATE '2026-09-20', ['v0', 'v1'], [0.0, 0.10], 'karta'),
-  ('ab3', DATE '2026-10-05', DATE '2026-11-01', ['v0', 'v1', 'v2'], [0.0, 0.0, 0.12], 'karta'),
-  ('ab4', DATE '2026-11-02', DATE '2026-12-13', ['v0', 'v1'], [0.0, -0.05], 'karta'),
-  ('ab5', DATE '2026-11-02', DATE '2026-11-29', ['v0', 'v1'], [0.0, 0.10], 'checkout')
+  ('ab2', DATE '2026-09-07', DATE '2026-10-04', ['v0', 'v1'], [0.0, 0.12], 'karta'),
+  ('ab3', DATE '2026-10-05', DATE '2026-11-08', ['v0', 'v1', 'v2'], [0.0, 0.05, 0.12], 'karta'),
+  ('ab4', DATE '2026-11-09', DATE '2026-12-06', ['v0', 'v1'], [0.0, -0.15], 'karta'),
+  ('ab5', DATE '2026-11-23', DATE '2026-12-20', ['v0', 'v1'], [0.0, 0.15], 'checkout')
 ];
 DECLARE usterka_srm_slot STRING DEFAULT NULL;
 DECLARE usterka_srm_udzial_kontroli FLOAT64 DEFAULT 0.53;
