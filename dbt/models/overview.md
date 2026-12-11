@@ -40,6 +40,20 @@ Tabela wynikowa to `fct_wyniki_testow_ab`: wiersz = test × wariant. Do kalkulat
 
 Kolumny `ponownie_przydzieleni` i `bez_przydzialu` nie idą do kalkulatora: pokazują utratę ciasteczek testu i GA, czyli jak bardzo ufać podziałowi.
 
+## Sprawdzenie na danych ze znanym efektem
+
+Generator z repozytorium (`dane_syntetyczne/generuj_eksport_ga4.sql`) tworzy eksport GA4, w którym z góry wiadomo, jak każdy wariant zmienia konwersję. Zakończone testy policzone tym projektem i kalkulatorem [Po teście A/B](https://pmdata.pl/kalkulatory/istotnosc-testu-ab/?utm_source=dbt_docs&utm_medium=referral):
+
+| Test | Prawdziwy efekt | Zmierzony wzrost | p-value | Werdykt |
+|---|---|---|---|---|
+| ab1 (A/A) | 0% | −1,24% | 0,86 | Nie wdrażaj B jako zwycięzcy |
+| ab2 | +12% | +11,59% | 0,021 | Wdrażaj B, ale licz na mniej, niż zmierzono (plan: MDE +15%) |
+| ab3, wariant 1 | +5% | −0,33% | 0,95 | Nie wdrażaj B jako zwycięzcy |
+| ab3, wariant 2 | +12% | +9,40% | 0,086 | Nie wdrażaj B jako zwycięzcy |
+| ab4 | −15% | −13,23% | 0,005 | Nie wdrażaj B |
+
+Pomiar odbiega od prawdy o kilka punktów, bo przy ok. 20 tys. użytkowników na wariant tak działa losowość. Test ab3 przeoczył prawdziwy wzrost +12%: przy trzech wariantach próg p-value spada do 0,025, a ta próba wykrywa dopiero ok. +17%.
+
 ---
 
 Autor: Piotr Maćkówka · [pmdata.pl](https://pmdata.pl/?utm_source=dbt_docs&utm_medium=referral) · [licencja MIT](https://github.com/pmackowka/ga4-ab-testing-template/blob/main/LICENSE)

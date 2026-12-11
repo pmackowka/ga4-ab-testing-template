@@ -339,7 +339,7 @@ Skrypt tworzy tylko kolumny czytane przez `stg_ga4__zdarzenia`. Wizyta to `view_
 | `ziarno` | inne zachowanie tych samych użytkowników |
 | `testy` | kopia seeda z efektem wariantu (względna zmiana CR); kontrola pierwsza z efektem 0, ab1 = A/A; etap `karta` zmienia przejście do checkoutu, `checkout` przejście do zakupu |
 
-Wyniki testu ab2 z tych danych (`sql/01`–`03`, domyślne parametry) są danymi przykładowymi kalkulatorów na pmdata.pl. Zmiana generatora, seeda albo SQL rozjedzie je z kalkulatorami.
+Wyniki testu ab2 z tych danych (`sql/01`–`03`, domyślne parametry) są danymi przykładowymi kalkulatorów na pmdata.pl, a wyniki ab1–ab4 stoją w tabeli „Sprawdzenie na danych ze znanym efektem” w [`models/overview.md`](models/overview.md) i na pmdata.pl/kalkulatory. Zmiana generatora, seeda albo SQL rozjedzie je z kalkulatorami i obiema tabelami.
 
 Prawda w `fct_wyniki_testow_ab`: CR wariantu / CR kontroli ≈ 1 + efekt z `DECLARE testy` (ab1 v1 0% — A/A, ab2 v1 +12%, ab3 v1 +5%, ab3 v2 +12%, ab4 v1 −15%, ab5 v1 +15%); przy 1 900 wizytach dziennie 95% przedział wzrostu w ab2 i ab4 ma ok. ±10 pp, w ab3 ok. ±12 pp, więc zmierzony wzrost może odbiegać od prawdy o kilka punktów; ab5 trwa do 2026-12-20. `przychod_na_uzytkownika` idzie za CR (zamówienie logarytmiczno-normalne, mediana 200 zł, niezależne od wariantu), z ok. 1,9× większym względnym rozrzutem. Kolumny jakości to ok. 0,5–1% użytkowników testu, w ab5 jeszcze prawie 0 (utrata ciasteczek zaczyna się 7 dni po przydziale). Zerujesz je: oba udziały na 0, skrypt z `data_od = '2026-08-10'` i `dbt build --full-refresh`.
 
