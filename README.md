@@ -246,10 +246,10 @@ uv run dbt docs serve --profiles-dir . --port 8080
 ### Kalkulator Po teście
 
 - **Użytkownicy i Konwertujący A/B** — `users` i `converters` z `sql/03` albo `uzytkownicy` i `konwertujacy` z dbt. Przy RPU przychód i odchylenie na wariant.
-- **Dane z planu (opcjonalne)** — wymagani użytkownicy na jeden wariant i MDE. Z nimi kalkulator wstrzyma decyzję, gdy test zatrzymano przed 95% planu albo przedłużono ponad 125%.
+- **Dane z planu (opcjonalne)** — wymagani użytkownicy na jeden wariant i MDE. Z nimi kalkulator wstrzyma też decyzję, gdy któryś wariant zebrał mniej niż 95% planu albo mniejszy z nich przekroczył 125% (po „Wstaw z planu” górny próg liczy się od liczby zbieranej w pełnych tygodniach). Bez nich nadal działają SRM, próg 10 konwersji lub kupujących i wstrzymanie, gdy w teście jednostronnym B wypada gorzej. Istotny spadek przy dostatecznej próbie daje „Nie wdrażaj B” nawet przed zebraniem planu.
 - **p-value i zakres możliwego wzrostu** — zakres obejmujący zero znaczy, że może być wzrost, brak zmiany albo spadek.
 - **SRM** — czy A i B dostały po równo; alarm przy p < 0,001 znaczy błąd losowania albo danych i wyniku nie interpretujesz.
-- **Wpływ na przychód** — przychód tygodniowy × zakres wzrostu; do budżetu bierz dolną granicę.
+- **Wpływ na przychód** — przychód tygodniowy × zakres wzrostu; do budżetu bierz dolną granicę. Bez złotówek przy alarmie SRM, za małej liczbie konwersji lub kupujących i przy każdym „Wstrzymaj decyzję”.
 
 ## Odpowiedzialność
 
