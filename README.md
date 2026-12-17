@@ -17,7 +17,9 @@ Przykład wyniku, test `ab2` na danych syntetycznych (2026-09-07 – 2026-10-04)
 
 Obie ścieżki liczą tak samo: użytkownik wchodzi do testu przy pierwszej ekspozycji, konwersja liczy się dopiero po niej, zamówienie raz na `transaction_id` z pierwszą niepustą kwotą, przychód osoby jest przycięty do 99,9 percentyla, a `(not set)` i pusty tekst to NULL.
 
-Diagram sekwencji UML całego przepływu: [`uml-diagram.md`](uml-diagram.md). Szczegóły techniczne każdej części: [`sql/`](sql/README.md), [`gtm/`](gtm/README.md), [`dbt/`](dbt/README.md).
+Diagramy: [`uml-diagram.md`](uml-diagram.md) (sekwencja UML), [`bpmn-diagram.svg`](bpmn-diagram.svg) (proces, BPMN 2.0; źródło do otwarcia w [demo.bpmn.io](https://demo.bpmn.io): [`bpmn-diagram.bpmn`](bpmn-diagram.bpmn)), [schemat poglądowy: kto co robi](#schemat-poglądowy-kto-co-robi) na dole.
+
+Szczegóły techniczne każdej części: [`sql/`](sql/README.md), [`gtm/`](gtm/README.md), [`dbt/`](dbt/README.md).
 
 ## Dane syntetyczne w tym repo
 
@@ -266,3 +268,15 @@ Chcesz testy A/B na własnym GA4 bez samodzielnej konfiguracji GTM, GCP i GitHub
 ---
 
 Autor: Piotr Maćkówka · [pmdata.pl](https://pmdata.pl/?utm_source=github&utm_medium=referral) · [licencja MIT](LICENSE)
+
+## Schemat poglądowy: kto co robi
+
+Kto co robi przed testem, w trakcie i po nim. W tym repo losowanie wariantu, zdarzenia GA4 i eksport do BigQuery zastępuje [`dane_syntetyczne/generuj_eksport_ga4.sql`](dane_syntetyczne/generuj_eksport_ga4.sql): syntetyczny eksport GA4 ze znanym efektem wariantów, więc wynik modelu da się porównać z prawdą ([`dbt/README.md`](dbt/README.md#dane-syntetyczne)).
+
+| Etap | Kroki | Kto | Po co |
+|---|---|---|---|
+| Plan | `sql/01` i `02`, kalkulator Przed testem | analityk | długość testu znana przed startem — bez zaglądania do wyniku w trakcie |
+| Rejestr | wiersz w `seeds/rejestr_testow.csv`, CI/CD po pushu na `main` | analytics engineer | test dopisany do rejestru trafia do modelu przez CI/CD, nie ręcznie |
+| Test | losowanie wariantu, cookie `abN`, `ab_assign`, `view_item` i `purchase` z parametrem `abN` | tag GTM | wariant raz na użytkownika, widoczny na każdym zdarzeniu lejka |
+| Przeliczenie | eksport dzienny `events_YYYYMMDD`, harmonogram, `dbt build` na prod | GA4, GitHub Actions, dbt | wynik przeliczany codziennie dla wszystkich testów z rejestru |
+| Decyzja | `fct_wyniki_testow_ab` albo `sql/03`, kalkulator Po teście | analityk | decyzja na liczbach liczonych tak samo jak w kalkulatorze |
