@@ -5,7 +5,6 @@ Przykład: test `ab2` (warianty `v0` i `v1`, tag `gtm/01_dwa_warianty.html`), od
 ```mermaid
 sequenceDiagram
     autonumber
-    actor AN as Analityk
     actor AE as AnalyticsEngineer
     actor U as Użytkownik
     participant KP as :KalkulatorPrzedTestem
@@ -21,20 +20,20 @@ sequenceDiagram
     participant PG as :GitHubPages
     participant KA as :KalkulatorPoTescie
 
-    Note over AN,KA: Etap 1: plan testu, ręcznie
+    Note over AE,KA: Etap 1: plan testu, ręcznie
 
-    AN->>BQ: uruchom sql/01_przed_testem.sql
-    BQ--)AN: ruch, konwertujący, przychód na użytkownika w oknach tygodniowych
+    AE->>BQ: uruchom sql/01_przed_testem.sql
+    BQ--)AE: ruch, konwertujący, przychód na użytkownika w oknach tygodniowych
     opt liczony jest też wpływ na przychód
-        AN->>BQ: uruchom sql/02_przychod_tygodniowy.sql
-        BQ--)AN: weekly_revenue, weekly_revenue_median
+        AE->>BQ: uruchom sql/02_przychod_tygodniowy.sql
+        BQ--)AE: weekly_revenue, weekly_revenue_median
     end
-    AN->>KP: ruch i konwertujący w tygodniu, MDE, ufność, moc
-    KP--)AN: użytkownicy na wariant, liczba tygodni
+    AE->>KP: ruch i konwertujący w tygodniu, MDE, ufność, moc
+    KP--)AE: użytkownicy na wariant, liczba tygodni
 
-    Note over AN,KA: Etap 2: start testu
+    Note over AE,KA: Etap 2: start testu
 
-    AN-)G: publikacja tagu testu (TEST = ab2) w poniedziałek
+    AE-)G: publikacja tagu testu (TEST = ab2) w poniedziałek
     opt ścieżka automatyczna
         AE-)GH: push na main: wiersz ab2 w dbt/seeds/rejestr_testow.csv
         GH->>D: dbt parse
@@ -62,7 +61,7 @@ sequenceDiagram
         end
     end
 
-    Note over AN,KA: Etap 3: test trwa, każda wizyta
+    Note over AE,KA: Etap 3: test trwa, każda wizyta
 
     U-)W: wejście na stronę testową
     opt analytics_storage = granted
@@ -91,7 +90,7 @@ sequenceDiagram
     end
     GA-)BQ: eksport dzienny events_YYYYMMDD
 
-    Note over AN,KA: Etap 4: przeliczenie wyników, ścieżka automatyczna
+    Note over AE,KA: Etap 4: przeliczenie wyników, ścieżka automatyczna
 
     opt ścieżka automatyczna
         alt harmonogram o 3:17 czasu polskiego
@@ -130,21 +129,21 @@ sequenceDiagram
         end
     end
 
-    Note over AN,KA: Etap 5: po teście, najwcześniej 3 dni po jego końcu
+    Note over AE,KA: Etap 5: po teście, najwcześniej 3 dni po jego końcu
 
     alt ścieżka automatyczna
-        AN->>BQ: odczytaj fct_wyniki_testow_ab, czy_koncowy = true
-        BQ--)AN: uzytkownicy, konwertujacy, przychód na wariant
+        AE->>BQ: odczytaj fct_wyniki_testow_ab, czy_koncowy = true
+        BQ--)AE: uzytkownicy, konwertujacy, przychód na wariant
     else ścieżka ręczna
-        AN->>BQ: uruchom sql/03_po_tescie_warianty.sql (test_name = ab2)
+        AE->>BQ: uruchom sql/03_po_tescie_warianty.sql (test_name = ab2)
         alt wszystkie ASSERT spełnione, warianty zgodne z listą
-            BQ--)AN: users, converters, przychód na wariant
+            BQ--)AE: users, converters, przychód na wariant
         else za wcześnie, brak dziennej tabeli albo zła konfiguracja
-            BQ--)AN: błąd zapytania
+            BQ--)AE: błąd zapytania
         end
     end
     opt jest wynik na wariant
-        AN->>KA: użytkownicy i konwertujący A i B, dane z planu
-        KA--)AN: Wdrażaj B, Nie wdrażaj B albo Wstrzymaj decyzję
+        AE->>KA: użytkownicy i konwertujący A i B, dane z planu
+        KA--)AE: Wdrażaj B, Nie wdrażaj B albo Wstrzymaj decyzję
     end
 ```

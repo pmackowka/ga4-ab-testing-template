@@ -4,7 +4,7 @@
 <bpmn:participant id="Pool_user" name="Użytkownik strony" />
 <bpmn:participant id="Pool_web" name="Strona: losowanie wariantu (GTM)" processRef="P_web" />
 <bpmn:participant id="Pool_ga4" name="Google Analytics 4" />
-<bpmn:participant id="Pool_team" name="Analityk i analytics engineer: test A/B" processRef="P_team" />
+<bpmn:participant id="Pool_team" name="Analytics engineer: test A/B" processRef="P_team" />
 <bpmn:participant id="Pool_ci" name="GitHub Actions: CI/CD modeli dbt" processRef="P_ci" />
 <bpmn:participant id="Pool_daily" name="GitHub Actions: codzienne przeliczenie wyników" processRef="P_daily" />
 <bpmn:messageFlow id="m_visit" name="wchodzi na stronę" sourceRef="Pool_user" targetRef="w_start" />

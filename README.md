@@ -290,8 +290,8 @@ Kto co robi przed testem, w trakcie i po nim. W tym repo losowanie wariantu, zda
 
 | Etap | Kroki | Kto | Po co |
 |---|---|---|---|
-| Plan | `sql/01` i `02`, kalkulator Przed testem | analityk | długość testu znana przed startem — bez zaglądania do wyniku w trakcie |
+| Plan | `sql/01` i `02`, kalkulator Przed testem | analytics engineer | długość testu znana przed startem — bez zaglądania do wyniku w trakcie |
 | Rejestr | wiersz w `seeds/rejestr_testow.csv`, CI/CD po pushu na `main` | analytics engineer | test dopisany do rejestru trafia do modelu przez CI/CD, nie ręcznie |
 | Test | losowanie wariantu, cookie `abN`, `ab_assign`, `view_item` i `purchase` z parametrem `abN` | tag GTM | wariant raz na użytkownika, widoczny na każdym zdarzeniu lejka |
 | Przeliczenie | eksport dzienny `events_YYYYMMDD`, harmonogram, `dbt build` na prod | GA4, GitHub Actions, dbt | wynik przeliczany codziennie dla wszystkich testów z rejestru |
-| Decyzja | `fct_wyniki_testow_ab` albo `sql/03`, kalkulator Po teście | analityk | decyzja na liczbach liczonych tak samo jak w kalkulatorze |
+| Decyzja | `fct_wyniki_testow_ab` albo `sql/03`, kalkulator Po teście | analytics engineer | decyzja na liczbach liczonych tak samo jak w kalkulatorze |
