@@ -253,6 +253,21 @@ uv run dbt docs serve --profiles-dir . --port 8080
 - **SRM** — czy A i B dostały po równo; alarm przy p < 0,001 znaczy błąd losowania albo danych i wyniku nie interpretujesz.
 - **Wpływ na przychód** — przychód tygodniowy × zakres wzrostu; do budżetu bierz dolną granicę. Bez złotówek przy alarmie SRM, za małej liczbie konwersji lub kupujących i przy każdym „Wstrzymaj decyzję”.
 
+## 9. Co chroni wynik testu
+
+Od najważniejszego. W nawiasie typ błędu, który grozi bez tego.
+
+1. Próba i czas testu przed startem — bo przerwanie przy pierwszej istotności daje fałszywych zwycięzców (błąd I rodzaju, false positive)
+2. Kontrola SRM — bo nierówny podział zdradza błąd losowania albo danych (I albo II, zależnie od tego, kto wypadł)
+3. Użytkownik zamiast sesji — bo losujesz ludzi, a nie sesje (I, false positive przez zaniżoną wariancję)
+4. Konwersja po pierwszej ekspozycji — bo wariant nie mógł spowodować wcześniejszego zakupu (II, false negative przez rozwodnienie efektu)
+5. Ekspozycja w miejscu zmiany — bo ci, którzy zmiany nie widzieli, rozwadniają efekt (II, false negative)
+6. Odporny przychód — bo duplikat albo jedno ogromne zamówienie może wybrać zwycięzcę (I, a przez większą wariancję także II)
+7. Wykluczenie osób z dwoma wariantami — bo nie wiadomo, który zadziałał (głównie II, bo mieszanie zmniejsza różnicę)
+8. Karencja slotu 60 dni — bo stare ciasteczko przydzieliłoby wariant w nowym teście (I, gdy dziedziczysz efekt starego testu; II, gdy maskuje nowy)
+9. Przychód tygodniowy sprzed testu — bo w trakcie zmienia go już wariant B (żaden: to błąd wyceny efektu w złotówkach, nie decyzji o istotności)
+10. Licznik osób bez `ab_assign` — bo jedna osoba po utracie `_ga` może liczyć się dwa razy (I, przez obserwacje, które nie są niezależne; sam licznik tylko to sygnalizuje)
+
 ## Odpowiedzialność
 
 Kod udostępniam „tak jak jest”, bez żadnych gwarancji, a autor nie odpowiada za szkody wynikłe z jego użycia — pełne brzmienie w [`LICENSE`](LICENSE).
