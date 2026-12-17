@@ -4,6 +4,7 @@ Przykład: test `ab2` (warianty `v0` i `v1`, tag `gtm/01_dwa_warianty.html`), od
 
 ```mermaid
 sequenceDiagram
+    autonumber
     actor AN as Analityk
     actor AE as AnalyticsEngineer
     actor U as Użytkownik
