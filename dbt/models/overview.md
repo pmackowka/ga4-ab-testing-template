@@ -51,8 +51,9 @@ Generator z repozytorium (`dane_syntetyczne/generuj_eksport_ga4.sql`) tworzy eks
 | ab3, wariant 1 | +5% | −0,33% | 0,95 | Nie wdrażaj B jako zwycięzcy |
 | ab3, wariant 2 | +12% | +9,40% | 0,086 | Nie wdrażaj B jako zwycięzcy |
 | ab4 | −15% | −13,23% | 0,005 | Nie wdrażaj B |
+| ab5 (checkout) | +15% | +11,36% | 0,009 | Wdrażaj B |
 
-Pomiar odbiega od prawdy o kilka punktów, bo przy ok. 20 tys. użytkowników na wariant tak działa losowość. Test ab3 przeoczył prawdziwy wzrost +12%: przy trzech wariantach próg p-value spada do 0,025, a ta próba wykrywa dopiero ok. +17%.
+Pomiar odbiega od prawdy o kilka punktów, bo przy ok. 20 tys. użytkowników na wariant (w ab5 ok. 2,5 tys. osób z checkoutu, z CR ok. 30%) tak działa losowość. Test ab3 przeoczył prawdziwy wzrost +12%: przy trzech wariantach próg p-value spada do 0,025, a ta próba wykrywa dopiero ok. +17%.
 
 ---
 

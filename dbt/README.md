@@ -339,11 +339,11 @@ Skrypt tworzy tylko kolumny czytane przez `stg_ga4__zdarzenia`. Wizyta to `view_
 | `ziarno` | inne zachowanie tych samych użytkowników |
 | `testy` | kopia seeda z efektem wariantu (względna zmiana CR); kontrola pierwsza z efektem 0, ab1 = A/A; etap `karta` zmienia przejście do checkoutu, `checkout` przejście do zakupu |
 
-Wyniki testu ab2 z tych danych (`sql/01`–`03`, domyślne parametry) są danymi przykładowymi kalkulatorów na pmdata.pl, a wyniki ab1–ab4 stoją w tabeli „Sprawdzenie na danych ze znanym efektem” w [`models/overview.md`](models/overview.md) i na pmdata.pl/kalkulatory. Zmiana generatora, seeda albo SQL rozjedzie je z kalkulatorami i obiema tabelami.
+Wyniki testu ab2 z tych danych (`sql/01`–`03`, domyślne parametry) są danymi przykładowymi kalkulatorów na pmdata.pl, a wyniki testów stoją w tabelach „Sprawdzenie na danych ze znanym efektem”: ab1–ab5 w [`models/overview.md`](models/overview.md), ab1–ab4 na pmdata.pl/kalkulatory. Zmiana generatora, seeda albo SQL rozjedzie je z kalkulatorami i obiema tabelami.
 
-Prawda w `fct_wyniki_testow_ab`: CR wariantu / CR kontroli ≈ 1 + efekt z `DECLARE testy` (ab1 v1 0% — A/A, ab2 v1 +12%, ab3 v1 +5%, ab3 v2 +12%, ab4 v1 −15%, ab5 v1 +15%); przy 1 900 wizytach dziennie 95% przedział wzrostu w ab2 i ab4 ma ok. ±10 pp, w ab3 ok. ±12 pp, więc zmierzony wzrost może odbiegać od prawdy o kilka punktów; ab5 trwa do 2026-12-20. `przychod_na_uzytkownika` idzie za CR (zamówienie logarytmiczno-normalne, mediana 200 zł, niezależne od wariantu), z ok. 1,9× większym względnym rozrzutem. Kolumny jakości to ok. 0,5–1% użytkowników testu, w ab5 jeszcze prawie 0 (utrata ciasteczek zaczyna się 7 dni po przydziale). Zerujesz je: oba udziały na 0, skrypt z `data_od = '2026-08-10'` i `dbt build --full-refresh`.
+Prawda w `fct_wyniki_testow_ab`: CR wariantu / CR kontroli ≈ 1 + efekt z `DECLARE testy` (ab1 v1 0% — A/A, ab2 v1 +12%, ab3 v1 +5%, ab3 v2 +12%, ab4 v1 −15%, ab5 v1 +15%); przy 1 900 wizytach dziennie 95% przedział wzrostu w ab2 i ab4 ma ok. ±10 pp, w ab3 ok. ±12 pp, więc zmierzony wzrost może odbiegać od prawdy o kilka punktów; ab5 ma ok. ±9 pp. `przychod_na_uzytkownika` idzie za CR (zamówienie logarytmiczno-normalne, mediana 200 zł, niezależne od wariantu), z ok. 1,9× większym względnym rozrzutem. Kolumny jakości to ok. 0,5–1% użytkowników testu, w ab5 0–0,2%. Zerujesz je: oba udziały na 0, skrypt z `data_od = '2026-08-10'` i `dbt build --full-refresh`.
 
-Oczekiwany `fct_wyniki_testow_ab` (przebieg w BigQuery 2026-12-11, `ziarno = 's92'`; ab5 jeszcze bez `czy_koncowy`):
+Oczekiwany `fct_wyniki_testow_ab` (przebieg w BigQuery 2026-12-25, `ziarno = 's92'`, wszystkie testy z `czy_koncowy = true`):
 
 | id_testu | wariant | uzytkownicy | konwertujacy | CR | prawda | przychod_na_uzytkownika | odchylenie_przychodu | wykluczeni_mieszani | ponownie_przydzieleni | bez_przydzialu |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -356,10 +356,10 @@ Oczekiwany `fct_wyniki_testow_ab` (przebieg w BigQuery 2026-12-11, `ziarno = 's9
 | ab3_20261005 | v2 | 18028 | 731 | 4,05% | +12% | 11,27 | 78,79 | 145 | 226 | 225 |
 | ab4_20261109 | v0 | 22420 | 795 | 3,55% | kontrola | 9,08 | 62,65 | 105 | 208 | 216 |
 | ab4_20261109 | v1 | 22556 | 694 | 3,08% | −15% | 8,55 | 63,74 | 104 | 195 | 209 |
-| ab5_20261123 | v0 | 1597 | 514 | 32,19% | kontrola | 88,38 | 183,71 | 1 | 1 | 0 |
-| ab5_20261123 | v1 | 1531 | 516 | 33,70% | +15% | 87,44 | 176,95 | 0 | 0 | 1 |
+| ab5_20261123 | v0 | 2546 | 780 | 30,64% | kontrola | 84,82 | 179,97 | 4 | 4 | 3 |
+| ab5_20261123 | v1 | 2430 | 829 | 34,12% | +15% | 90,60 | 183,88 | 0 | 0 | 3 |
 
-W kalkulatorze „Po teście”: ab1 nieistotny (−1,24%, p 0,86), ab2 „Wdrażaj B, ale licz na mniej, niż zmierzono” (+11,59%, p 0,021), ab3 przy 3 wariantach v1 i v2 nieistotne (−0,33% i +9,40%, p 0,95 i 0,086 przy progu 0,025), ab4 istotny spadek (−13,23%, p 0,005).
+W kalkulatorze „Po teście”: ab1 nieistotny (−1,24%, p 0,86), ab2 „Wdrażaj B, ale licz na mniej, niż zmierzono” (+11,59%, p 0,021), ab3 przy 3 wariantach v1 i v2 nieistotne (−0,33% i +9,40%, p 0,95 i 0,086 przy progu 0,025), ab4 istotny spadek (−13,23%, p 0,005), ab5 „Wdrażaj B” (+11,36%, p 0,009, bez danych z planu).
 
 | Parametr w skrypcie | Co psuje w danych | Co to pokazuje |
 |---|---|---|
