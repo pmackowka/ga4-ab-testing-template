@@ -1,5 +1,7 @@
 # ga4-ab-testing-template
 
+> **Status od 2026-12-25: WSTRZYMANY. To pauza, nie zamknięcie projektu.** Wyłączone są wszystkie workflowy GitHub Actions, alerty Dependabota, zakładka Issues i konto usługi `dbt-prod`. Wygasłe tabele w BigQuery i brak nowych przebiegów to stan oczekiwany, nie awaria: niczego nie naprawiaj ani nie włączaj bez prośby Piotra. Powrót: sekcja „Przywrócenie”.
+
 Testy A/B na eksporcie GA4 w BigQuery: SQL i dbt liczą liczby do dwóch kalkulatorów na pmdata.pl, skrypty GTM losują wariant. Opis dla ludzi: `README.md` (kroki testu, mapa folderów), `sql/README.md` (zapytania, kalkulatory), `gtm/README.md` (tagi) i `dbt/README.md` (dbt, CI/CD, dane syntetyczne) — przeczytaj je przed zmianą.
 
 ## Mapa
@@ -52,12 +54,49 @@ Projekt działa w darmowym BigQuery sandboxie (bez karty) w projekcie GCP `ab-te
 ## Stan
 
 - Generator, `sql/01`–`03` i `dbt build` biegły w sandboxie; lista rzeczy do potwierdzenia: `dbt/README.md`, sekcja „Niesprawdzone”.
-- GitHub Actions działa w `ab-test-sandbox` przez Workload Identity Federation (konto `dbt-prod`, bez kluczy): CI/CD buduje `dbt_ci_testy_ab` i `dbt_prod_testy_ab`, harmonogram (3:17 Europe/Warsaw) najpierw generuje wczorajszy dzień. Staging w sandboxie: `vars.sandbox: true`.
-- Raport Data Studio (do kwietnia 2026 Looker Studio) `https://datastudio.google.com/reporting/c45c9272-2566-4ebf-a257-d2ed7ba516c0`, link w README: rejestr testów i `fct_wyniki_testow_ab` ze źródeł w Arkuszach Google (zrzut z 2026-11-09, nie odświeża się sam), teksty opisujące tabele i kolumny kontroli jakości, linki do kalkulatorów z UTM. Zmiana logiki albo nazw kolumn w dbt = sprawdź teksty w raporcie.
+- GitHub Actions (wstrzymane) działa w `ab-test-sandbox` przez Workload Identity Federation (konto `dbt-prod`, bez kluczy): CI/CD buduje `dbt_ci_testy_ab` i `dbt_prod_testy_ab`, harmonogram (3:17 Europe/Warsaw) najpierw generuje wczorajszy dzień. Staging w sandboxie: `vars.sandbox: true`.
+- Raport Data Studio (do kwietnia 2026 Looker Studio) `https://datastudio.google.com/reporting/c45c9272-2566-4ebf-a257-d2ed7ba516c0`, link w README: rejestr testów i `fct_wyniki_testow_ab` ze źródeł w Arkuszach Google (zrzut z 2026-12-11, wiersze ab5 z 2026-12-25; nie odświeża się sam), teksty opisujące tabele i kolumny kontroli jakości, linki do kalkulatorów z UTM. Zmiana logiki albo nazw kolumn w dbt = sprawdź teksty w raporcie.
 - Repo `pmackowka/ga4-ab-testing-template` jest jedynym repo projektu: publiczne, szablon GitHub, MIT. Do 2026-11-22 istniała osobna oczyszczona kopia — scalona tutaj, nie ma już czego synchronizować. README w korzeniu to pełna instrukcja dla osoby, która kopiuje szablon; README w `sql/`, `gtm/`, `dbt/` to szczegóły techniczne — zmiana w jednym = sprawdź drugie.
 - dbt docs na GitHub Pages (`dbt-docs.yml`: `dbt docs generate --static --empty-catalog --no-compile`, bez poświadczeń GCP): https://pmackowka.github.io/ga4-ab-testing-template/
-- Repo publiczne: GitHub wyłącza `dbt schedule` po 60 dniach bez aktywności w repo. Przypomnienie co 50 dni w Kalendarzu Piotra; włączenie: `gh workflow enable dbt-schedule.yml`.
+- Repo publiczne: GitHub wyłącza `dbt schedule` po 60 dniach bez aktywności w repo. Włączenie: `gh workflow enable dbt-schedule.yml`.
 - WIF: warunek dostawcy OIDC i `principalSet` konta `dbt-prod` są przypięte do nazwy repo — zmiana nazwy repo = najpierw zmiana w GCP, inaczej CI/CD i harmonogram nie zalogują się do BigQuery.
 - Opisy z `.yml` trafiają do BigQuery przez `persist_docs`; strona startowa dbt docs to `dbt/models/overview.md` (jak czytać dane, bez kroków wdrożenia — te są w README). Zmiana kolumn = popraw opis w `.yml` i tabelę w overview.
 - Otwarte sprawy i pułapki z uruchomienia: lokalny `NOTATKI_AGENTA.md` (poza gitem).
 - Domyślne okna w `sql/01` i `02` (`window_start = '2026-08-10'`, 4 tygodnie) i tabela `ab-test-sandbox.ga4_syntetyczny.events_*` pasują do danych syntetycznych; przy prawdziwym eksporcie ustaw własne.
+
+## Przywrócenie
+
+Kolejność ma znaczenie: harmonogram włączasz na końcu, bo szuka zielonego przebiegu `dbt CI/CD`, a GitHub kasuje przebiegi po 90 dniach. Włączony za wcześnie padnie i wyśle mail. Co wygasa: tabele `ga4_syntetyczny.events_*` od 2027-02-09, `dbt_prod_testy_ab` ok. 2027-02-23, historia Actions ok. końca marca 2027. Komendy z katalogu głównego repo.
+
+1. **Tylko Piotr:** `gcloud auth login` i `CLOUDSDK_CONFIG=~/.config/gcloud-ga4 gcloud auth application-default login`. Potem w tej samej powłoce:
+   ```bash
+   export GOOGLE_CLOUD_PROJECT=ab-test-sandbox GOOGLE_APPLICATION_CREDENTIALS=~/.config/gcloud-ga4/application_default_credentials.json
+   ```
+2. Konto usługi. Wynik: `Enabled service account`.
+   ```bash
+   gcloud iam service-accounts enable dbt-prod@ab-test-sandbox.iam.gserviceaccount.com --project=ab-test-sandbox
+   ```
+3. Dane syntetyczne od 2026-08-10 do wczoraj, w kilka–kilkanaście minut. Wynik: tabela `events_` na każdy dzień; „Maximum statement results limit reached” skraca tylko log.
+   ```bash
+   sed "s/data_od DATE DEFAULT NULL/data_od DATE DEFAULT DATE '2026-08-10'/" dane_syntetyczne/generuj_eksport_ga4.sql |
+     bq --project_id=ab-test-sandbox --location=EU query --use_legacy_sql=false
+   ```
+4. Build lokalny. Wynik: `Completed successfully`, a liczby ab1–ab5 w `dbt_dev_testy_ab.fct_wyniki_testow_ab` jak w `dbt/README.md`.
+   ```bash
+   (cd dbt && uv sync --locked && cp profiles.yml.example profiles.yml && uv run dbt deps && uv run dbt build --target sandbox --profiles-dir .)
+   ```
+5. CI/CD i dokumentacja. Wynik: `gh workflow list` pokazuje oba jako `active`.
+   ```bash
+   gh workflow enable dbt-ci-cd.yml && gh workflow enable dbt-docs.yml
+   ```
+6. Push zmiany w `dbt/` innej niż `.md` (np. `version` w `dbt/dbt_project.yml`), po zgodzie Piotra. Wynik: `gh run list --workflow dbt-ci-cd.yml --limit 1` pokazuje `success`.
+7. Alerty Dependabota i Issues:
+   ```bash
+   gh api -X PUT repos/pmackowka/ga4-ab-testing-template/vulnerability-alerts
+   gh repo edit pmackowka/ga4-ab-testing-template --enable-issues
+   ```
+8. Na końcu harmonogram. Wynik: ręczny przebieg `dbt schedule` zielony.
+   ```bash
+   gh workflow enable dbt-schedule.yml && gh workflow run dbt-schedule.yml
+   ```
+9. Usuń status na górze tego pliku i zdanie „Harmonogram jest wstrzymany; pipeline uruchamia się na żądanie” z `README.md`.
