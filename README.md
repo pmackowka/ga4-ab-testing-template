@@ -4,16 +4,18 @@
 
 Testy A/B na eksporcie GA4 w BigQuery: tagi GTM losują wariant, SQL i dbt liczą liczby do kalkulatorów [Przed testem](https://pmdata.pl/kalkulatory/wielkosc-proby-test-ab/?utm_source=github&utm_medium=referral) i [Po teście](https://pmdata.pl/kalkulatory/istotnosc-testu-ab/?utm_source=github&utm_medium=referral).
 
+> **Status:** harmonogram jest wstrzymany, a workflowy GitHub Actions wyłączone. Opisy codziennych przebiegów niżej dotyczą działania po włączeniu.
+
 Demo w 2,5 minuty: od losowania wariantu do decyzji „wdrażaj B” (dane syntetyczne, napisy po polsku; materiały do nagrania: [`docs/demo/`](docs/demo/README.md)).
 
 https://github.com/user-attachments/assets/18cbf498-c2b9-46a5-b94e-f7b53ea2016e
 
-Przykład wyniku, test `ab2` na danych syntetycznych (2026-09-07 – 2026-10-04): kontrola ma 814 konwertujących na 22 544 użytkowników (CR 3,61%), wariant `v1` 906 na 22 486 (CR 4,03%). Kalkulator „Po teście” z metryką konwersji pokazuje „Wdrażaj B, ale licz na mniej, niż zmierzono”: wzrost +11,59%, zakres od +1,78% do +21,40% (prawdziwy efekt w generatorze to +12%). Film nagrano na wcześniejszej wersji danych, więc liczby w nim są inne; kroki te same. Drogę tych liczb prześledzisz bez filmu: model [`fct_wyniki_testow_ab` w dbt Docs](https://pmackowka.github.io/ga4-ab-testing-template/#!/model/model.testy_ab.fct_wyniki_testow_ab) → [szablon raportu Data Studio](https://datastudio.google.com/reporting/c45c9272-2566-4ebf-a257-d2ed7ba516c0/page/U4ADG); kod wdraża [`dbt-ci-cd.yml`](.github/workflows/dbt-ci-cd.yml), a dane przelicza [`dbt-schedule.yml`](.github/workflows/dbt-schedule.yml). Harmonogram jest wstrzymany; pipeline uruchamia się na żądanie.
+Przykład wyniku, test `ab2` na danych syntetycznych (2026-09-07 – 2026-10-04): kontrola ma 814 konwertujących na 22 544 użytkowników (CR 3,61%), wariant `v1` 906 na 22 486 (CR 4,03%). Kalkulator „Po teście” z metryką konwersji pokazuje „Wdrażaj B, ale licz na mniej, niż zmierzono”: wzrost +11,59%, zakres od +1,78% do +21,40% (prawdziwy efekt w generatorze to +12%). Film nagrano na wcześniejszej wersji danych, więc liczby w nim są inne; kroki te same. Drogę tych liczb prześledzisz bez filmu: model [`fct_wyniki_testow_ab` w dbt Docs](https://pmackowka.github.io/ga4-ab-testing-template/#!/model/model.testy_ab.fct_wyniki_testow_ab) → [szablon raportu Data Studio](https://datastudio.google.com/reporting/c45c9272-2566-4ebf-a257-d2ed7ba516c0/page/U4ADG); kod wdraża [`dbt-ci-cd.yml`](.github/workflows/dbt-ci-cd.yml), a dane przelicza [`dbt-schedule.yml`](.github/workflows/dbt-schedule.yml).
 
 | Ścieżka | Co robisz | Dla kogo |
 |---|---|---|
 | Ręczna: GTM + SQL | przed testem `sql/01` i `02`, po teście `sql/03` z parametrami testu w `DECLARE`, wszystko w konsoli BigQuery | analityk, który zna SQL i BigQuery, a nie zna dbt ani gita |
-| Automatyczna: GTM + SQL + dbt + GitHub Actions | przed testem `sql/01` i `02`, potem wiersz w `rejestr_testow.csv`; harmonogram codziennie przelicza `fct_wyniki_testow_ab` dla wszystkich testów | analytics engineer: 26 testów danych (klucze, SRM, komplet dziennych tabel GA4, ekspozycje zakończonych testów, konfiguracja testu), 9 unit testów logiki, CI/CD obejmuje wdrażanie zmienionych modeli i zależnych od nich, GitHub loguje się do GCP bez kluczy |
+| Automatyczna: GTM + SQL + dbt + GitHub Actions | przed testem `sql/01` i `02`, potem wiersz w `rejestr_testow.csv`; włączony harmonogram codziennie przelicza `fct_wyniki_testow_ab` dla wszystkich testów | analytics engineer: 26 testów danych (klucze, SRM, komplet dziennych tabel GA4, ekspozycje zakończonych testów, konfiguracja testu), 9 unit testów logiki, CI/CD obejmuje wdrażanie zmienionych modeli i zależnych od nich, GitHub loguje się do GCP bez kluczy |
 
 Obie ścieżki liczą tak samo: użytkownik wchodzi do testu przy pierwszej ekspozycji, konwersja liczy się dopiero po niej, zamówienie raz na `transaction_id` z pierwszą niepustą kwotą, przychód osoby jest przycięty do 99,9 percentyla, a `(not set)` i pusty tekst to NULL.
 
@@ -205,7 +207,7 @@ Zmiana logiki `stg_ga4__zdarzenia`, nowy `zdarzenie_konwersji` albo wcześniejsz
 
 ### 5.6. Utrzymanie
 
-- Harmonogram rusza codziennie o 3:17 czasu polskiego. Godzinę (`cron`) i strefę (`timezone`) zmieniasz w [`.github/workflows/dbt-schedule.yml`](.github/workflows/dbt-schedule.yml).
+- Włączony harmonogram rusza codziennie o 3:17 czasu polskiego. Godzinę (`cron`) i strefę (`timezone`) zmieniasz w [`.github/workflows/dbt-schedule.yml`](.github/workflows/dbt-schedule.yml).
 - Koszt zapytań ograniczają limity `maximum_bytes_billed` w `profiles.yml`: 10 GiB `sandbox`, 1 GiB `ci`, 100 GiB `prod_ci`. Zapytanie ponad limit pada bez opłaty.
 - Repo publiczne: GitHub wyłącza zaplanowane workflow po 60 dniach bez aktywności w repo ([docs GitHuba, `schedule`](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)) i codzienny `dbt build` staje bez komunikatu. Poznasz to po braku nowych przebiegów `dbt schedule` w zakładce Actions. Włączasz go z powrotem w Actions → `dbt schedule` → Enable workflow albo `gh workflow enable dbt-schedule.yml` ([instrukcja](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows)). W repo prywatnym tej reguły nie ma.
 
@@ -293,5 +295,5 @@ Kto co robi przed testem, w trakcie i po nim. W tym repo losowanie wariantu, zda
 | Plan | `sql/01` i `02`, kalkulator Przed testem | analytics engineer | długość testu znana przed startem — bez zaglądania do wyniku w trakcie |
 | Rejestr | wiersz w `seeds/rejestr_testow.csv`, CI/CD po pushu na `main` | analytics engineer | test dopisany do rejestru trafia do modelu przez CI/CD, nie ręcznie |
 | Test | losowanie wariantu, cookie `abN`, `ab_assign`, `view_item` i `purchase` z parametrem `abN` | tag GTM | wariant raz na użytkownika, widoczny na każdym zdarzeniu lejka |
-| Przeliczenie | eksport dzienny `events_YYYYMMDD`, harmonogram, `dbt build` na prod | GA4, GitHub Actions, dbt | wynik przeliczany codziennie dla wszystkich testów z rejestru |
+| Przeliczenie | eksport dzienny `events_YYYYMMDD`, harmonogram, `dbt build` na prod | GA4, GitHub Actions, dbt | po włączeniu harmonogramu wynik przeliczany codziennie dla wszystkich testów z rejestru |
 | Decyzja | `fct_wyniki_testow_ab` albo `sql/03`, kalkulator Po teście | analytics engineer | decyzja na liczbach liczonych tak samo jak w kalkulatorze |

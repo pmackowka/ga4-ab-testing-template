@@ -99,4 +99,4 @@ Kolejność ma znaczenie: harmonogram włączasz na końcu, bo szuka zielonego p
    ```bash
    gh workflow enable dbt-schedule.yml && gh workflow run dbt-schedule.yml
    ```
-9. Usuń status na górze tego pliku i zdanie „Harmonogram jest wstrzymany; pipeline uruchamia się na żądanie” z `README.md`.
+9. Usuń status na górze tego pliku i notkę o statusie z `README.md`.
